@@ -11,7 +11,6 @@ docs/node_modules/
 *.zkv
 
 # Editor and IDE files
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -24,3 +23,5 @@ Thumbs.db
 # Coverage
 coverage/
 zig-pkg/
+config.bat
+node_modules
