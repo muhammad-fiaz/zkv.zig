@@ -11,7 +11,7 @@
 <a href="https://github.com/muhammad-fiaz/zkv.zig"><img src="https://img.shields.io/github/license/muhammad-fiaz/zkv.zig" alt="License"></a>
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/zkv.zig/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/zkv.zig?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 <p><em>A super-fast, lightweight embedded key-value database for Zig.</em></p>
 
@@ -56,12 +56,12 @@ You can achieve **nested logical data while keeping the storage completely flat*
 ```
 Logical structure          Flat keys in ZKV
 users                     users collection
-  1                       1:name              = Alice
-    name = Alice          1:age               = 30
-    age = 30              1:profile:city      = Chennai
-    profile               1:profile:country   = India
-      city = Chennai
-      country = India
+ 1 1:name = Alice
+ name = Alice 1:age = 30
+ age = 30 1:profile:city = Chennai
+ profile 1:profile:country = India
+ city = Chennai
+ country = India
 ```
 
 The database only sees `key to value`. It doesn't need to understand that `:` represents nesting.
@@ -74,7 +74,7 @@ const users = db.collection("users");
 // Query all profile fields for user 1
 var iter = users.prefix("1:profile:");
 while (iter.next()) |entry| {
-    std.debug.print("{s} = {s}\n", .{ entry.key, entry.value });
+ std.debug.print("{s} = {s}\n", .{ entry.key, entry.value });
 }
 // 1:profile:city = Chennai
 // 1:profile:country = India
@@ -90,7 +90,7 @@ try users.set("1:settings:theme:dark", "1");
 // Retrieve entire subtree
 var settings = users.prefix("1:settings:");
 while (settings.next()) |entry| {
-    std.debug.print("{s} = {s}\n", .{ entry.key, entry.value });
+ std.debug.print("{s} = {s}\n", .{ entry.key, entry.value });
 }
 ```
 
@@ -112,39 +112,39 @@ const std = @import("std");
 const zkv = @import("zkv");
 
 pub fn main() !void {
-    var da: std.heap.DebugAllocator(.{}) = .init;
-    defer _ = da.deinit();
-    const allocator = da.allocator();
+ var da: std.heap.DebugAllocator(.{}) = .init;
+ defer _ = da.deinit();
+ const allocator = da.allocator();
 
-    // Open database with default options
-    var db = try zkv.Database.open(allocator, .{
-        .path = "mydb.zkv",
-    });
-    defer db.close();
+ // Open database with default options
+ var db = try zkv.Database.open(allocator, .{
+ .path = "mydb.zkv",
+ });
+ defer db.close();
 
-    const users = db.collection("users");
+ const users = db.collection("users");
 
-    // Create
-    try users.set("1:name", "Alice");
-    try users.set("1:age", "30");
+ // Create
+ try users.set("1:name", "Alice");
+ try users.set("1:age", "30");
 
-    // Read
-    if (users.get("1:name")) |name| {
-        std.debug.print("Name: {s}\n", .{name});
-    }
+ // Read
+ if (users.get("1:name")) |name| {
+ std.debug.print("Name: {s}\n", .{name});
+ }
 
-    // Update
-    try users.set("1:age", "31");
+ // Update
+ try users.set("1:age", "31");
 
-    // Delete
-    try users.delete("1:age");
+ // Delete
+ try users.delete("1:age");
 
-    // Empty values are valid
-    try users.set("1:bio", "");
-    std.debug.print("Bio exists: {}\n", .{users.exists("1:bio")});
+ // Empty values are valid
+ try users.set("1:bio", "");
+ std.debug.print("Bio exists: {}\n", .{users.exists("1:bio")});
 
-    // Count entries
-    std.debug.print("Total: {}\n", .{users.count()});
+ // Count entries
+ std.debug.print("Total: {}\n", .{users.count()});
 }
 ```
 
@@ -172,16 +172,16 @@ All database behavior is configured through `Options` passed to `Database.open()
 
 ```zig
 var db = try zkv.Database.open(allocator, .{
-    .path = "mydb.zkv",           // Database file path (default: "data.zkv")
-    .create_if_missing = true,     // Create file if it doesn't exist (default: true)
-    .read_only = false,            // Open in read-only mode (default: false)
-    .page_size = 4096,             // Internal page size (default: 4096)
-    .max_key_size = 1024,          // Maximum key length in bytes (default: 1024)
-    .max_value_size = 1048576,     // Maximum value length in bytes (default: 1MB)
-    .cache_size_bytes = 1048576,   // Cache size in bytes (default: 1MB)
-    .checksum = .crc32c,           // Checksum algorithm: .crc32c or .xxhash (default: .crc32c)
-    .wal_enabled = true,           // Enable write-ahead log (default: true)
-    .compression = .zstd,          // Compression: .none (default), .zstd, or .brotli
+ .path = "mydb.zkv", // Database file path (default: "data.zkv")
+ .create_if_missing = true, // Create file if it doesn't exist (default: true)
+ .read_only = false, // Open in read-only mode (default: false)
+ .page_size = 4096, // Internal page size (default: 4096)
+ .max_key_size = 1024, // Maximum key length in bytes (default: 1024)
+ .max_value_size = 1048576, // Maximum value length in bytes (default: 1MB)
+ .cache_size_bytes = 1048576, // Cache size in bytes (default: 1MB)
+ .checksum = .crc32c, // Checksum algorithm: .crc32c or .xxhash (default: .crc32c)
+ .wal_enabled = true, // Enable write-ahead log (default: true)
+ .compression = .zstd, // Compression: .none (default), .zstd, or .brotli
 });
 ```
 
@@ -225,9 +225,9 @@ Add to `build.zig.zon`:
 
 ```zig
 .dependencies = .{
-    .zkv = .{
-        .path = "/path/to/zkv.zig",
-    },
+ .zkv = .{
+ .path = "/path/to/zkv.zig",
+ },
 },
 ```
 
@@ -235,8 +235,8 @@ Configure `build.zig`:
 
 ```zig
 const zkv_dep = b.dependency("zkv", .{
-    .target = target,
-    .optimize = optimize,
+ .target = target,
+ .optimize = optimize,
 });
 
 exe.root_module.addImport("zkv", zkv_dep.module("zkv"));
@@ -321,9 +321,9 @@ try db.commitTransaction(&txn);
 
 // Or use auto-commit:
 _ = try db.update({}, void, &(struct {
-    fn write(_: void, txn: *zkv.mvcc.Transaction) void {
-        txn.put("key", "value") catch return;
-    }
+ fn write(_: void, txn: *zkv.mvcc.Transaction) void {
+ txn.put("key", "value") catch return;
+ }
 }.write));
 ```
 
@@ -474,9 +474,4 @@ Copyright (c) 2026 Muhammad Fiaz
 
 ## Support
 
-If you find this project helpful, consider supporting it:
-
-- Star this repository
-- Report bugs and suggest features
-- [Sponsor on GitHub](https://github.com/sponsors/muhammad-fiaz)
-- [Buy me a coffee](https://pay.muhammadfiaz.com)
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).
